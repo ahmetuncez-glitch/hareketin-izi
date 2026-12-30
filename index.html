@@ -3698,7 +3698,7 @@ const NAME=4.5;
 let named={},picked=false,round=0,done={},cols={},known={},col=PAINTS[0],cur=null,sel=null,carry=null,drag=null,tip=null,idle=0,liveAt=0,misses=0,quiet=0,lastMiss='',sparks=[],hover='',focusIndex=-1,buttons=[],seen='';
 const zone=id=>ZONES.find(z=>z.id===id),tool=id=>TOOLS.find(q=>q[0]===id);
 const say=(str,kind,d=4)=>{tip={str,kind,end:t+d}};
-function restart(next){if(next)setLevel((level+1)%8);after=null;parkOff={};done={};cols={};known={};named={};cur=sel=carry=drag=tip=pid=null;idle=0;liveAt=0;misses=0;lastMiss='';sparks=[];if(hocaTalk){hocaTalk.pause();hocaTalk=null}hoca=null;if(park)for(const q of TOOLS)known[q[0]]=true;got={};jokes=0;nameWait=null;if(play){play.start();if(next)callHoca(PLAYHOCA[level],5)}if(next&&round)callHoca('yeni',5);if(next&&park)callHoca('park',5)}
+function restart(next){liveOn=false;liveSaid=false;focusIndex=-1;if(next)setLevel((level+1)%8);after=null;parkOff={};done={};cols={};known={};named={};cur=sel=carry=drag=tip=pid=null;idle=0;liveAt=0;misses=0;lastMiss='';sparks=[];if(hocaTalk){hocaTalk.pause();hocaTalk=null}hoca=null;if(park)for(const q of TOOLS)known[q[0]]=true;got={};jokes=0;nameWait=null;if(play){play.start();if(next)callHoca(PLAYHOCA[level],5)}if(next&&round)callHoca('yeni',5);if(next&&park)callHoca('park',5)}
 function rightGeo(z){const o=z.o||GEO[z.id];return Object.assign({},o)}
 function place(kind,z){
  if(done[z.id]!==undefined)return;
@@ -3875,7 +3875,7 @@ function fullscreen(){
 }
 function activate(id){
  initSound();if(!id)return;
- if(id==='home'){if(hocaTalk){hocaTalk.pause();hocaTalk=null}hoca=null;discStop();if(film)film.pause();filmBig=false;ambience(0,0);meet=false;intro=true;introT=3.2;cur=sel=carry=drag=tip=pid=null;sfx('tick');return}
+ if(id==='home'){if(hocaTalk){hocaTalk.pause();hocaTalk=null}hoca=null;discStop();if(film)film.pause();filmBig=false;ambience(0,0);meet=false;intro=true;introT=3.2;setLevel(0);liveAt=0;liveOn=liveSaid=false;focusIndex=-1;cur=sel=carry=drag=tip=pid=null;sfx('tick');return}
  if(id==='sound'){sound=!sound;initSound();if(!sound)ambience(0,0);if(hocaTalk)hocaTalk.muted=!sound;sfx('tick');return}
  if(id==='full')return fullscreen();
  if(id==='go'){intro=false;t=0;restart();if(coarse&&Math.min(screen.width,screen.height)<700&&!document.fullscreenElement&&document.documentElement.requestFullscreen)fullscreen();['n1','n2','n3'].forEach((n,i)=>sfx(n,i*.1));openMeet();return}
@@ -5182,8 +5182,8 @@ function up(e){
 // Klavye ve sunum kumandası: Enter seçer, araç hazırsa hareketi kendisi yaptırır.
 function auto(){const c=cur;if(!c||c.mode!=='ready')return;if(c.kind==='cark')c.s.w=13;else if(c.kind==='sarkac'){c.s.a=c.o.a0;launch(1)}else{if(c.kind==='rampa')c.s.s=0;launch(1)}}
 document.addEventListener('keydown',e=>{
- if(e.key==='Tab'){focusIndex=(focusIndex+(e.shiftKey?-1:1)+buttons.length)%buttons.length;live.textContent=buttons[focusIndex].name;e.preventDefault()}
- else if(e.key==='Enter'||e.key===' '){if(play&&!intro&&!meet&&!buttons[focusIndex]){if(!e.repeat&&!liveAt){initSound();if(play.key)play.key(true);else play.auto()}}else if(cur&&cur.mode==='ready'){focusIndex=-1;initSound();auto()}else{const b=buttons[focusIndex];activate(b?b.id:intro?'go':meet?'meet-go':'');if(sel)focusIndex=0}e.preventDefault()}
+ if(e.key==='Tab'){if(!buttons.length)return;if(focusIndex<0||focusIndex>=buttons.length)focusIndex=e.shiftKey?buttons.length-1:0;else focusIndex=(focusIndex+(e.shiftKey?-1:1)+buttons.length)%buttons.length;live.textContent=buttons[focusIndex].name;e.preventDefault()}
+ else if(e.key==='Enter'||e.key===' '){if(play&&!intro&&!meet&&!buttons[focusIndex]){if(!e.repeat&&!liveAt){initSound();if(play.key)play.key(true);else play.auto()}}else if(cur&&cur.mode==='ready'&&!buttons[focusIndex]){focusIndex=-1;initSound();auto()}else{const b=buttons[focusIndex];activate(b?b.id:intro?'go':meet?'meet-go':'');if(b&&b.id.startsWith('z-')&&cur)focusIndex=-1;else if(sel)focusIndex=0}e.preventDefault()}
 });
 document.addEventListener('keyup',e=>{if(play&&play.key&&(e.key==='Enter'||e.key===' '))play.key(false)});
 // Fon müziği: kısık, konuşurken daha da kısılır.
