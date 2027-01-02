@@ -1,4 +1,4 @@
-const CACHE = "hareketin-izi-dedektif-v1";
+const CACHE = "hareketin-izi-dedektif-v2";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(url => new Request(url, {cache: "reload"})))).then(() => self.skipWaiting()));

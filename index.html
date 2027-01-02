@@ -5207,7 +5207,7 @@ const DEDEKTIF={
   const im=review&&hocaArt()[hocaSpeaks()?'say':'smile'];
   if(im)g.drawImage(im,115,616,70,77);
   else symbol(review?'tick':'hint',152,654,44,review?'#20705d':'#95471c');
-  txt(caption,198,655,29,'#12354a',720,'left',927)
+  txt(caption,198,655,29,'#12354a',700,'left',927)
  },
  trace(end,position,y,color=this.paint){
   if(this.phase==='predict')return;
@@ -5265,7 +5265,7 @@ const DEDEKTIF={
  },
  panel(){
   if(this.phase==='done'){
-   this.questions.forEach((q,i)=>moveCard(1228,148+174*i,324,152,q.kind,false));
+   this.questions.forEach((q,i)=>moveCard(1228,160+174*i,324,135,q.kind,false));
    return
   }
   const q=this.question,review=this.phase==='review',predict=this.phase==='predict';
