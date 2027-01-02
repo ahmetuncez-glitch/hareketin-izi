@@ -3832,7 +3832,9 @@ function drawGame(){
  for(const p of sparks){g.globalAlpha=cap(p.l*2,0,1);el(p.x,p.y,p.r,p.r,p.c)}g.globalAlpha=1;g.restore();
  drawHoca();
  if(promoOn())drawPromo();else if(play)play.panel();else TOOLS.forEach((q,i)=>{const busy=cur&&cur.kind===q[0]&&cur.mode!=='good'||carry&&carry.kind===q[0];card(i,busy||sel===q[0],known[q[0]],col,sel===q[0]);if(!liveAt)add('t-'+q[0],1228,138+i*111,324,101,q[1])});
- const [str,kind]=task();if(liveOn&&DISCS.length){symbol('tick',500,62,34,'#64ebc6',3);txt(str,530,64,32,'#fff',700,'left',850)}else bubble(str,kind,kind==='tip'?'!':'?');if(seen!==str){seen=str;live.textContent=str}
+ const [str,kind]=task();if(liveOn&&DISCS.length){symbol('tick',500,62,34,'#64ebc6',3);txt(str,530,64,32,'#fff',700,'left',850)}else bubble(str,kind,kind==='tip'?'!':'?');
+ const announcement=play===DEDEKTIF?play.announce(str):str;
+ if(seen!==announcement){seen=announcement;live.textContent=announcement}
  if(liveOn&&DISCS.length)drawDiscs(40,1132);else PAINTS.forEach((c,i)=>{artPaint(772+i*88,818,33,c,c===col);add('p-'+i,772+i*88-43,762,86,106,['Turuncu','Pembe','Mavi','Yeşil','Mor'][i]+' boya')});
  const over=liveOn,k=over?.5+.5*Math.sin(t*4):0;if(over){g.save();g.globalAlpha=.3+.5*k;box(1222,694,promoOn()?336:176,162,25,null,gold,4);g.restore()}
  if(promoOn()){box(1228,700,324,150,20,vert(700,150,'#1599e4','#0670c6'),'#76d7ff',2);symbol('reset',1290,775,40,ink,2.2);txt(NEXTNAME[level],1328,776,30,ink,700,'left',210);add('again',1228,700,324,150,NEXTNAME[level])}
@@ -5308,6 +5310,12 @@ const DEDEKTIF={
  },
  down(){return false},
  auto(){if(this.phase==='predict')this.run();else this.next()},
+ announce(instruction){
+  const q=this.question;
+  if(this.phase==='predict')return `${q.setup} ${q.title} ${instruction}`;
+  if(this.phase==='review')return `Tahminin: ${q.choices[this.choice]}. Sonuç: ${q.choices[q.answer]}. ${q.result} ${instruction}`;
+  return instruction
+ },
  task(){
   if(this.phase==='done')return this.after();
   if(this.phase==='review')return this.choice===this.question.answer?'Tahminin tuttu! İstersen tekrar izle.':'Farklı çıktı! İzi bir daha inceleyebilirsin.';
